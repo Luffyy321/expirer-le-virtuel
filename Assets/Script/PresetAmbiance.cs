@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // tous les reglages d'ambiance d'un decor : ciel, lumiere, brouillard, post-process
-// cree par Tools/Créer l'ambiance des décors, a regler dans l'Inspector
+// un preset par decor (Assets/Ambiance), a regler dans l'Inspector
 // en Play, les changements se voient tout de suite (AmbianceDecor les relit a chaque frame dans l'editeur)
 [CreateAssetMenu(fileName = "Preset Ambiance", menuName = "Ambiance/Preset de décor")]
 public class PresetAmbiance : ScriptableObject
@@ -106,7 +106,6 @@ public class PresetAmbiance : ScriptableObject
     [Range(0f, 8f)] public float intensiteLumiereSol = 1f; // multiplie le disque et la Point Light (plus fort de jour)
     [Range(0.5f, 3f)] public float porteeLumiereSol = 1f;  // multiplie la portee de la lumiere
     [Range(0f, 1f)] public float opaciteDisque = 0f;       // 0 = additif, plus = couvre davantage le sol (de jour)
-    public int versionReglagesSol = 0;                     // pour Tools/Créer le menu
 
     [Header("Vie du décor")]
     [Range(0f, 1f)] public float respirationChampignons = 0f; // champignons lumineux : plus forts a l'inspiration
@@ -120,7 +119,6 @@ public class PresetAmbiance : ScriptableObject
     public float intervalleMin = 12f;                         // secondes entre deux sons
     public float intervalleMax = 30f;
     [Range(0f, 1f)] public float volumePonctuels = 0.25f;
-    public int versionCiel = 0;                               // pour Tools/Créer le menu
 
     public Color CouleurBrouillard()
     {

@@ -9,11 +9,7 @@ public class CerclePierres : MonoBehaviour
     public GameObject[] prefabsObjets; // cristaux, orbes, lanternes... on en affiche un a la fois
     public int choixObjet = 0;
 
-    // dans le meme ordre que prefabsObjets, remplis par Tools/Finition du tuto (a corriger a la main si besoin)
-    public string[] nomsObjets;    // pour le tuto : "les cristaux", "les lanternes"
-    public string[] labelsObjets;  // pour les boutons du menu : "Cristaux", "Lanternes"
-    public bool[] femininObjets;   // pour accorder le tuto : "suspendus" / "suspendues"
-    public bool[] deboutObjets;    // vrai = l'objet reste droit (tourne seulement autour de Y) : lanternes, lotus...
+    public bool[] deboutObjets;    // meme ordre : vrai = l'objet reste droit (tourne seulement autour de Y)
     public Transform centre;       // le XR Origin, le sol du cercle est a sa hauteur
     public Transform cameraJoueur; // la Main Camera du XR Origin
 
@@ -74,33 +70,9 @@ public class CerclePierres : MonoBehaviour
         CreerCercle();
     }
 
-    // nom de l'objet choisi, pour les phrases du tuto
-    public string NomObjet()
-    {
-        if (nomsObjets != null && choixObjet < nomsObjets.Length && !string.IsNullOrEmpty(nomsObjets[choixObjet]))
-            return nomsObjets[choixObjet];
-        return "les pierres";
-    }
-
-    public bool Feminin()
-    {
-        if (femininObjets != null && choixObjet < femininObjets.Length) return femininObjets[choixObjet];
-        return NomObjet() == "les pierres";
-    }
-
-    // texte du bouton de l'objet n°index dans le menu
-    public string LabelObjet(int index)
-    {
-        if (labelsObjets != null && index < labelsObjets.Length && !string.IsNullOrEmpty(labelsObjets[index]))
-            return labelsObjets[index];
-        return prefabsObjets[index] != null ? prefabsObjets[index].name : "?";
-    }
-
     // appele par le menu : change d'objet sans toucher au rythme (progression, couleur... restent pareils)
     public void ChangerObjet(int index)
     {
-        if (index < 0 || index >= prefabsObjets.Length) return;
-
         foreach (Transform pierre in pierres)
             Destroy(pierre.gameObject);
         DetruireCopies();
@@ -114,13 +86,6 @@ public class CerclePierres : MonoBehaviour
 
     void CreerCercle()
     {
-        if (prefabsObjets.Length == 0 || prefabsObjets[choixObjet] == null)
-        {
-            Debug.Log("CerclePierres : aucun objet dans la liste");
-            pierres = new Transform[0];
-            return;
-        }
-
         GameObject prefab = prefabsObjets[choixObjet];
 
         // copie de chaque materiau du prefab, pour ne pas modifier les assets du projet
@@ -144,7 +109,7 @@ public class CerclePierres : MonoBehaviour
         pierres = new Transform[nombrePierres];
         angles = new float[nombrePierres];
         sousLePivot = new float[nombrePierres];
-        bool debout = deboutObjets != null && choixObjet < deboutObjets.Length && deboutObjets[choixObjet];
+        bool debout = choixObjet < deboutObjets.Length && deboutObjets[choixObjet];
 
         for (int i = 0; i < nombrePierres; i++)
         {
@@ -202,7 +167,6 @@ public class CerclePierres : MonoBehaviour
                 {
                     hauteurYeux = h;
                     hauteurMesuree = true;
-                    Debug.Log("hauteur des yeux : " + hauteurYeux);
                 }
             }
         }

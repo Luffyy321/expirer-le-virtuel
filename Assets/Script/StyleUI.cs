@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 
 // le style commun a toute l'interface : couleurs, polices, durees d'animation
-// cree par Tools/Créer le menu dans Assets/UI/Style UI.asset, a regler dans l'Inspector
+// Assets/UI/Style UI.asset, a regler dans l'Inspector
 // la couleur d'accent suit le decor : AmbianceDecor la change avec le preset (accentUI)
 [CreateAssetMenu(fileName = "Style UI", menuName = "Ambiance/Style de l'interface")]
 public class StyleUI : ScriptableObject

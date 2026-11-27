@@ -3,7 +3,7 @@
 // - quelques nuages en aplats a deux tons (lumiere / ombre), bord net mais anti-aliase, qui derivent lentement
 // - soleil ou lune (croissant reglable) avec un halo doux
 // - etoiles qui scintillent un peu, et de rares etoiles filantes (foret de nuit)
-// - nuit : voie lactee, nebuleuse diffuse, aurore en rubans qui ondulent (selon la variante de ciel)
+// - nuit : voie lactee, nebuleuse diffuse, aurore en rubans qui ondulent
 // - jour : nuages nacres irises, parhelies (halo de 22 degres + faux soleils), ciel rose
 // - chaque effet a son bouton dans l'onglet Effets : ils s'additionnent
 // - le ciel respire : etoiles / voie lactee / aurore et un peu la lumiere du ciel montent a l'inspiration

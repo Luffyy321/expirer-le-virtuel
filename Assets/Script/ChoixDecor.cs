@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class ChoixDecor : MonoBehaviour
 {
-    public GameObject[] decors; // prefabs crees par Tools/Préparer les décors
+    public GameObject[] decors; // prefabs des decors (Assets/Decor/Prefabs)
     public Transform centre;    // le XR Origin : le centre du decor et son sol sont places dessus
     public int choix = 0;
     public AmbianceDecor ambiance; // ciel, lumiere, brouillard et post-process de chaque decor

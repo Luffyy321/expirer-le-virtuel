@@ -1,7 +1,7 @@
 using UnityEngine;
 using Unity.XR.CoreUtils;
 
-// petites animations pour rendre le decor vivant, rempli par Tools/Préparer les décors
+// petites animations pour rendre le decor vivant (sur la racine de chaque prefab de decor)
 // tout se fait dans un seul Update, pas de shader special : leger pour un casque autonome
 public class VieDecor : MonoBehaviour
 {
@@ -26,14 +26,10 @@ public class VieDecor : MonoBehaviour
     // a l'expiration elles basculent vers l'exterieur, puis reviennent droites pendant "maintiens"
     public float amplitudeRespiration = 25f; // en degres, 0 = coupe
     public float porteeRespiration = 0f;     // en metres, 0 = tout le decor ; sinon au-dela les plantes ne suivent plus
-    public RespirationCarree respiration;    // trouvee toute seule si vide
-    public Transform joueur;                 // la camera, trouvee toute seule si vide
-    public bool logs = true;                 // verifier que les plantes recoivent bien la respiration
-    public int versionReglages = 0;          // met a jour une seule fois les anciens reglages
-    const int version = 2;                   // 1 : 15 degres, tout le decor ; 2 : 25 degres
 
-    int dernierePhase = -2;
-    bool dernierEnMarche;
+    // le decor est un prefab : la respiration et la camera du joueur sont trouvees au lancement
+    RespirationCarree respiration;
+    Transform joueur;
     float penchePrecedent;
 
     Quaternion[] rotationsPlantes;
@@ -44,26 +40,11 @@ public class VieDecor : MonoBehaviour
     Vector3[] positionsEau;
     float debitParticules;
 
-    // anciens reglages (effet invisible) remplaces une seule fois ; appele aussi par Tools/Créer le menu
-    public bool MettreAJourReglages()
-    {
-        if (versionReglages >= version) return false;
-        amplitudeRespiration = 25f;
-        porteeRespiration = 0f;
-        versionReglages = version;
-        return true;
-    }
-
-    void Awake()
-    {
-        MettreAJourReglages(); // les decors deja prepares avant ce changement en profitent aussi
-    }
-
     void Start()
     {
         rotationsPlantes = new Quaternion[plantes.Length];
         for (int i = 0; i < plantes.Length; i++)
-            if (plantes[i] != null) rotationsPlantes[i] = plantes[i].rotation;
+            rotationsPlantes[i] = plantes[i].rotation;
 
         positionsFlottants = new Vector3[flottants.Length];
         rotationsFlottants = new Quaternion[flottants.Length];
@@ -86,89 +67,8 @@ public class VieDecor : MonoBehaviour
         if (particules != null)
             debitParticules = particules.emission.rateOverTimeMultiplier;
 
-        if (respiration == null) respiration = FindAnyObjectByType<RespirationCarree>(FindObjectsInactive.Include);
-        if (joueur == null && Camera.main != null) joueur = Camera.main.transform;
-        if (joueur == null)
-        {
-            // camera XR sans le tag MainCamera : on passe par le XR Origin
-            XROrigin origin = FindAnyObjectByType<XROrigin>();
-            if (origin != null && origin.Camera != null) joueur = origin.Camera.transform;
-        }
-
-        if (logs) LogDepart();
-    }
-
-    void LogDepart()
-    {
-        int dansPortee = 0, nulles = 0, figees = 0;
-        Vector3 centre = joueur != null ? joueur.position : transform.position;
-        float plusLoin = 0f;
-        foreach (Transform plante in plantes)
-        {
-            if (plante == null) { nulles++; continue; }
-            Vector3 d = plante.position - centre;
-            d.y = 0f;
-            plusLoin = Mathf.Max(plusLoin, d.magnitude);
-            if (porteeRespiration <= 0f || d.magnitude < porteeRespiration) dansPortee++;
-            // un mesh fusionne par le "static batching" ne bouge plus, meme si on tourne son pivot
-            foreach (Renderer r in plante.GetComponentsInChildren<Renderer>())
-                if (r.isPartOfStaticBatch) { figees++; break; }
-        }
-        Debug.Log("VieDecor (" + name + ") : respiration " + (respiration != null ? "trouvée (" + respiration.name + ")" : "ABSENTE")
-                  + ", joueur " + (joueur != null ? joueur.name : "ABSENT (centre du décor utilisé)")
-                  + ", " + plantes.Length + " plantes, " + dansPortee + " dans la portée"
-                  + (porteeRespiration <= 0f ? " (tout le décor)" : " (" + porteeRespiration + " m)")
-                  + ", la plus loin à " + plusLoin.ToString("0.0") + " m, amplitude " + amplitudeRespiration + "°"
-                  + (nulles > 0 ? ", " + nulles + " plantes manquantes" : "")
-                  + (figees > 0 ? ", ATTENTION " + figees + " plantes figées par le static batching (décocher Static)" : ""));
-        if (respiration != null && !respiration.enMarche)
-            Debug.Log("VieDecor (" + name + ") : le rythme n'est pas encore lancé, les plantes attendent");
-    }
-
-    void LogPhase()
-    {
-        if (!logs || respiration == null) return;
-        if (respiration.enMarche == dernierEnMarche && respiration.phase == dernierePhase) return;
-        dernierEnMarche = respiration.enMarche;
-        dernierePhase = respiration.phase;
-        if (!respiration.enMarche) { Debug.Log("VieDecor (" + name + ") : rythme arrêté, plantes droites"); return; }
-        LogMesure(respiration.phase);
-        string[] effets = { "se penchent vers toi", "restent penchées vers toi", "basculent vers l'extérieur", "reviennent droites" };
-        Debug.Log("VieDecor (" + name + ") : phase " + respiration.phase + ", les plantes " + effets[Mathf.Clamp(respiration.phase, 0, 3)]
-                  + " (jusqu'à " + amplitudeRespiration + "°)");
-    }
-
-    // mesure reelle, au changement de phase, sur la plante la plus proche : de combien son sommet
-    // s'est rapproche (ou eloigne) du joueur par rapport au repos, a la fin de la phase precedente
-    void LogMesure(int phase)
-    {
-        if (joueur == null || plantes.Length == 0) return;
-        int proche = -1;
-        float meilleur = float.MaxValue;
-        for (int i = 0; i < plantes.Length; i++)
-        {
-            if (plantes[i] == null) continue;
-            Vector3 d = plantes[i].position - joueur.position;
-            d.y = 0f;
-            if (d.sqrMagnitude < meilleur) { meilleur = d.sqrMagnitude; proche = i; }
-        }
-        if (proche < 0) return;
-
-        Transform plante = plantes[proche];
-        float hauteur = 0.3f;
-        Renderer r = plante.GetComponentInChildren<Renderer>();
-        if (r != null) hauteur = Mathf.Max(0.05f, r.bounds.size.y);
-
-        // inclinaison ajoutee au repos (souffle + vent), appliquee a la verticale
-        Vector3 haut = (plante.rotation * Quaternion.Inverse(rotationsPlantes[proche])) * Vector3.up;
-        Vector3 versJoueur = joueur.position - plante.position;
-        versJoueur.y = 0f;
-        float deplacement = Vector3.Dot(new Vector3(haut.x, 0f, haut.z), versJoueur.normalized) * hauteur;
-
-        string[] finDe = { "du maintien", "d'inspiration", "de rétention", "d'expiration" }; // phase precedente
-        string sens = deplacement > 0.005f ? "VERS toi" : deplacement < -0.005f ? "vers l'EXTÉRIEUR" : "droit";
-        Debug.Log("VieDecor (" + name + ") : mesure en fin " + finDe[Mathf.Clamp(phase, 0, 3)] + " — plante « " + plante.name + " » à "
-                  + Mathf.Sqrt(meilleur).ToString("0.0") + " m : sommet " + Mathf.Abs(deplacement).ToString("0.00") + " m " + sens);
+        respiration = FindAnyObjectByType<RespirationCarree>(FindObjectsInactive.Include);
+        joueur = FindAnyObjectByType<XROrigin>().Camera.transform;
     }
 
     // +1 = penchee vers le joueur, -1 = vers l'exterieur ; continue d'une phase a l'autre (aucun a-coup)
@@ -176,9 +76,9 @@ public class VieDecor : MonoBehaviour
     float Penche()
     {
         float cible = 0f;
-        if (respiration != null && respiration.enMarche && amplitudeRespiration != 0f && OptionsEffets.Actif("plantes"))
+        if (respiration.enMarche && OptionsEffets.Actif("plantes"))
         {
-            float p = Mathf.Clamp01(respiration.tempsPhase / Mathf.Max(0.01f, respiration.dureePhase));
+            float p = Mathf.Clamp01(respiration.tempsPhase / respiration.dureePhase);
             float d = p * p * (3f - 2f * p);
             switch (respiration.phase)
             {
@@ -199,12 +99,10 @@ public class VieDecor : MonoBehaviour
 
         // vent : une onde qui traverse le decor, avec des rafales lentes
         float rafale = 0.7f + 0.3f * Mathf.Sin(t * 0.35f);
-        LogPhase();
         float penche = Penche() * amplitudeRespiration;
-        Vector3 centre = joueur != null ? joueur.position : transform.position;
+        Vector3 centre = joueur.position;
         for (int i = 0; i < plantes.Length; i++)
         {
-            if (plantes[i] == null) continue;
             Vector3 p = plantes[i].position;
             float onde = Mathf.Sin(t * vitesseVent + p.x * 0.4f + p.z * 0.3f);
             float angle = onde * angleVent * rafale * intensiteVent;

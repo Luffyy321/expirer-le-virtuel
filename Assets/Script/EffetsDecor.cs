@@ -6,10 +6,8 @@ using UnityEngine;
 //   - champignons lumineux : brillent plus fort a l'inspiration, s'adoucissent a l'expiration
 //   - petales / feuilles qui tombent doucement autour du joueur
 //   - sons ponctuels rares et spatialises (oiseau, grenouille, criquet) au hasard autour du joueur
-// (les etoiles filantes et les oiseaux sont dans le shader du ciel, les vagues de vent dans VieDecor)
-// bouton de l'onglet Effets : Champignons (foret seulement)
-// leger pour un casque : deux petits ParticleSystem, deux AudioSource, quelques materiaux copies
-// installe par Tools/Créer le menu (enfant "Effets décor" de "Repères respiration")
+// bouton de l'onglet Effets : Champignons (foret seulement) ; carte "Sons de nature" de l'onglet Sons
+// leger pour un casque : un petit ParticleSystem, deux AudioSource, quelques materiaux copies
 public class EffetsDecor : MonoBehaviour
 {
     public RespirationCarree respiration;
@@ -23,8 +21,6 @@ public class EffetsDecor : MonoBehaviour
     public AudioClip[] clipsGrenouilles;
     public AudioClip[] clipsCriquets;
 
-    public bool logs = true;
-
     // decor affiche et ses elements
     VieDecor decor;
     float prochaineRecherche;
@@ -36,7 +32,6 @@ public class EffetsDecor : MonoBehaviour
     AudioSource[] sources;
     int prochaineSource;
     float prochainSon;
-    int dernierePhase = -1;
 
     class Lueur
     {
@@ -48,10 +43,6 @@ public class EffetsDecor : MonoBehaviour
 
     void Start()
     {
-        if (respiration == null) respiration = FindAnyObjectByType<RespirationCarree>();
-        if (reperes == null) reperes = FindAnyObjectByType<RepereRespiration>();
-        if (tete == null && Camera.main != null) tete = Camera.main.transform;
-
         petales = CreerPetales();
 
         sources = new AudioSource[2];
@@ -75,49 +66,30 @@ public class EffetsDecor : MonoBehaviour
     {
         if (Time.time >= prochaineRecherche) ChercherDecor();
         PresetAmbiance p = Preset;
-        if (p == null || tete == null) return;
-
-        bool enMarche = respiration != null && respiration.enMarche;
-        int phase = respiration != null ? respiration.phase : 3;
+        if (p == null) return;
 
         // champignons : pleins feux poumons pleins, tres doux poumons vides
         // (sans HDR, monter au-dessus de 1 ne se voit presque pas : on joue donc entre 25 % et 100 %)
         float a = OptionsEffets.Actif("champignons") ? p.respirationChampignons : 0f;
-        float e = reperes != null ? reperes.Enveloppe : 0f;
-        float cible = enMarche && a > 0f ? Mathf.Lerp(1f - 0.75f * a, 1f, e) : 1f;
+        float cible = respiration.enMarche && a > 0f ? Mathf.Lerp(1f - 0.75f * a, 1f, reperes.Enveloppe) : 1f;
         facteurLueur = Mathf.Lerp(facteurLueur, cible, 1f - Mathf.Exp(-Time.deltaTime / 0.3f));
-        if (logs && enMarche && phase != dernierePhase && lueurs != null && lueurs.Count > 0)
-            Debug.Log("EffetsDecor : phase " + phase + ", champignons à " + Mathf.RoundToInt(facteurLueur * 100f) + " % (de "
-                      + Mathf.RoundToInt((1f - 0.75f * a) * 100f) + " % poumons vides à 100 % poumons pleins), " + lueurs.Count + " matériau(x)");
         if (lueurs != null)
             foreach (Lueur l in lueurs)
                 l.materiau.SetColor("_EmissionColor", l.base_ * facteurLueur);
 
-        dernierePhase = enMarche ? phase : -1;
-
-
         // petales : suivent le joueur, coupes si le preset le dit
-        if (petales != null)
-        {
-            petales.transform.position = new Vector3(tete.position.x, Sol() + 4f, tete.position.z);
-            ParticleSystem.EmissionModule emission = petales.emission;
-            emission.rateOverTime = p.petales ? p.nombrePetales / 16f : 0f;
-            ParticleSystem.MainModule main = petales.main;
-            Color clair = Color.Lerp(p.couleurPetales, Color.white, 0.4f);
-            main.startColor = new ParticleSystem.MinMaxGradient(p.couleurPetales, clair);
-        }
+        petales.transform.position = new Vector3(tete.position.x, sol.position.y + 4f, tete.position.z);
+        ParticleSystem.EmissionModule emission = petales.emission;
+        emission.rateOverTime = p.petales ? p.nombrePetales / 16f : 0f;
+        ParticleSystem.MainModule main = petales.main;
+        main.startColor = new ParticleSystem.MinMaxGradient(p.couleurPetales, Color.Lerp(p.couleurPetales, Color.white, 0.4f));
 
         // sons ponctuels rares
         if (Time.time >= prochainSon)
         {
-            prochainSon = Time.time + Random.Range(Mathf.Max(2f, p.intervalleMin), Mathf.Max(p.intervalleMin + 1f, p.intervalleMax));
+            prochainSon = Time.time + Random.Range(p.intervalleMin, p.intervalleMax);
             if (p.sonsPonctuels && OptionsEffets.Actif(OptionsEffets.sonsNature)) JouerPonctuel(p);
         }
-    }
-
-    float Sol()
-    {
-        return sol != null ? sol.position.y : 0f;
     }
 
     // ---------------------------------------------------------------- decor affiche
@@ -127,15 +99,14 @@ public class EffetsDecor : MonoBehaviour
         if (decor != null && decor.isActiveAndEnabled) return;
 
         decor = null;
-        foreach (VieDecor v in FindObjectsByType<VieDecor>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+        foreach (VieDecor v in FindObjectsByType<VieDecor>())
             if (v.isActiveAndEnabled) decor = v;
         if (decor == null) { lueurs = null; return; }
 
         if (!lueursParDecor.TryGetValue(decor, out lueurs))
         {
-            lueurs = TrouverLueurs(decor, logs);
+            lueurs = TrouverLueurs(decor);
             lueursParDecor[decor] = lueurs;
-            if (logs) Debug.Log("EffetsDecor : décor « " + decor.name + " », " + lueurs.Count + " matériau(x) lumineux qui respirent");
         }
     }
 
@@ -149,33 +120,10 @@ public class EffetsDecor : MonoBehaviour
         return false;
     }
 
-    static List<Lueur> TrouverLueurs(VieDecor v, bool logs)
+    static List<Lueur> TrouverLueurs(VieDecor v)
     {
         List<Lueur> liste = new List<Lueur>();
         Dictionary<Material, Material> copies = new Dictionary<Material, Material>();
-
-        // diagnostic : tous les materiaux du decor, avec leur emission ; [RESPIRE] = retenu pour l'effet
-        if (logs)
-        {
-            HashSet<Material> vus = new HashSet<Material>();
-            System.Text.StringBuilder sb = new System.Text.StringBuilder();
-            int emissifs = 0;
-            foreach (Renderer r in v.GetComponentsInChildren<Renderer>(true))
-                foreach (Material m in r.sharedMaterials)
-                {
-                    if (m == null || !vus.Add(m)) continue;
-                    bool aEmission = m.HasProperty("_EmissionColor");
-                    Color c = aEmission ? m.GetColor("_EmissionColor") : Color.black;
-                    bool emissif = aEmission && m.IsKeywordEnabled("_EMISSION") && c.maxColorComponent >= 0.01f;
-                    if (emissif) emissifs++;
-                    sb.Append(emissif && EstLueur(m) ? "  [RESPIRE] " : emissif ? "  [émission] " : "  ");
-                    sb.Append(m.name).Append(" (").Append(m.shader.name).Append(")");
-                    if (aEmission) sb.Append(" émission ").Append(c.r.ToString("0.00")).Append("/").Append(c.g.ToString("0.00")).Append("/").Append(c.b.ToString("0.00"))
-                                   .Append(m.IsKeywordEnabled("_EMISSION") ? " activée" : " DÉSACTIVÉE");
-                    sb.Append("\n");
-                }
-            Debug.Log("EffetsDecor : matériaux de « " + v.name + " » (" + vus.Count + ", dont " + emissifs + " avec émission)\n" + sb);
-        }
 
         foreach (Renderer r in v.GetComponentsInChildren<Renderer>(true))
         {
@@ -206,7 +154,6 @@ public class EffetsDecor : MonoBehaviour
     // ---------------------------------------------------------------- petales
     ParticleSystem CreerPetales()
     {
-        if (materiauPetales == null) return null;
         ParticleSystem ps = NouveauSysteme("Pétales", materiauPetales, 40);
         ParticleSystem.MainModule main = ps.main;
         main.loop = true;
@@ -274,14 +221,13 @@ public class EffetsDecor : MonoBehaviour
     void JouerPonctuel(PresetAmbiance p)
     {
         List<AudioClip[]> choix = new List<AudioClip[]>();
-        if (p.oiseaux && clipsOiseaux != null && clipsOiseaux.Length > 0) choix.Add(clipsOiseaux);
-        if (p.grenouilles && clipsGrenouilles != null && clipsGrenouilles.Length > 0) choix.Add(clipsGrenouilles);
-        if (p.criquets && clipsCriquets != null && clipsCriquets.Length > 0) choix.Add(clipsCriquets);
+        if (p.oiseaux) choix.Add(clipsOiseaux);
+        if (p.grenouilles) choix.Add(clipsGrenouilles);
+        if (p.criquets) choix.Add(clipsCriquets);
         if (choix.Count == 0) return;
 
         AudioClip[] famille = choix[Random.Range(0, choix.Count)];
         AudioClip clip = famille[Random.Range(0, famille.Length)];
-        if (clip == null) return;
 
         // au hasard autour du joueur, entre 5 et 12 m ; les oiseaux un peu plus haut
         float angle = Random.Range(0f, Mathf.PI * 2f);
@@ -289,17 +235,16 @@ public class EffetsDecor : MonoBehaviour
         float hauteur = famille == clipsOiseaux ? Random.Range(2f, 5f) : Random.Range(0.1f, 0.8f);
         AudioSource s = sources[prochaineSource];
         prochaineSource = (prochaineSource + 1) % sources.Length;
-        s.transform.position = new Vector3(tete.position.x + Mathf.Cos(angle) * distance, Sol() + hauteur,
+        s.transform.position = new Vector3(tete.position.x + Mathf.Cos(angle) * distance, sol.position.y + hauteur,
                                            tete.position.z + Mathf.Sin(angle) * distance);
         s.pitch = Random.Range(0.93f, 1.07f);
         s.PlayOneShot(clip, p.volumePonctuels * Random.Range(0.7f, 1f));
-        if (logs) Debug.Log("EffetsDecor : son « " + clip.name + " » à " + distance.ToString("0") + " m");
     }
 
     void OnDestroy()
     {
         foreach (List<Lueur> liste in lueursParDecor.Values)
             foreach (Lueur l in liste)
-                if (l.materiau != null) Destroy(l.materiau);
+                Destroy(l.materiau);
     }
 }

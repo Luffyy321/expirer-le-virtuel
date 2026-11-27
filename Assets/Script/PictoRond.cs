@@ -7,7 +7,7 @@ using UnityEngine.UI;
 // - actif (son allume, ou decor / objet choisi) : anneau lumineux couleur d'accent, icone claire
 // - inactif (son coupe, ou autre choix) : rond plus terne, icone grise
 // - survol : le rond grossit un peu et s'eclaircit ; appui : il s'enfonce legerement
-// pose sur le bouton rond par Tools/Créer le menu ; "actif" est change par MixeurAmbiance, SonRythme, MenuAmbiance, RepereRespiration
+// "actif" est change par MixeurAmbiance, SonRythme, SonSouffle, CarteOption et MenuAmbiance
 public class PictoRond : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
 {
     public StyleUI style;

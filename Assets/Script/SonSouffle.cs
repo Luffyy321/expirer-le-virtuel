@@ -2,10 +2,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // carte "Souffle" de l'onglet Sons : une inspiration au debut de "inspire", une expiration au debut de "souffle"
-// (Tools/Générer les souffles, ou tes fichiers avec "inspi" / "expi" dans le nom, dans Assets/Audio/Guide)
-// active par defaut ; volume et coupe sauvegardes
-// sans claquement : deux sources en alternance ; un souffle qui joue encore n'est jamais coupe net,
-// il s'efface en douceur (80 ms) pendant que le suivant demarre
+// actif par defaut ; volume et coupe sauvegardes
+// sans claquement : deux sources en alternance, un souffle encore en cours s'efface en 80 ms
 [RequireComponent(typeof(AudioSource))]
 public class SonSouffle : MonoBehaviour
 {
@@ -15,85 +13,66 @@ public class SonSouffle : MonoBehaviour
 
     [Range(0f, 1f)] public float volume = 0.5f;
     public bool muet = false;
-    public Slider slider;   // rempli par Tools/Créer le menu
+    public Slider slider;
     public Button bouton;
     public PictoRond picto;
     public AudioSource sonClic;
 
-    const string cleVolume = "volumeSouffle3";
-    const string cleMuet = "muetSouffle3";
-    const float fonduSortie = 0.08f; // secondes, pour un souffle encore en cours
+    const float fonduSortie = 0.08f;
 
     AudioSource[] sources;
-    float[] gains;       // 1 = joue normalement, descend vers 0 quand la source s'efface
-    bool[] sEfface;
+    float[] gains = new float[2]; // 1 = joue normalement, descend vers 0 quand la source s'efface
+    bool[] sEfface = new bool[2];
     int courante;
-    float niveau;        // volume du joueur, lisse
+    float niveau; // volume du joueur, lisse
     int dernierePhase = -1;
 
     void Awake()
     {
-        volume = PlayerPrefs.GetFloat(cleVolume, volume);
-        muet = PlayerPrefs.GetInt(cleMuet, 0) == 1; // actif par defaut
-        if (respiration == null) respiration = FindAnyObjectByType<RespirationCarree>();
-
-        AudioSource premiere = GetComponent<AudioSource>();
-        sources = new[] { premiere, gameObject.AddComponent<AudioSource>() };
+        volume = PlayerPrefs.GetFloat("volumeSouffle3", volume);
+        muet = PlayerPrefs.GetInt("muetSouffle3", 0) == 1;
+        sources = new[] { GetComponent<AudioSource>(), gameObject.AddComponent<AudioSource>() };
         foreach (AudioSource s in sources)
         {
             s.playOnAwake = false;
-            s.loop = false;
             s.spatialBlend = 0f;
-            s.volume = 0f;
         }
-        gains = new float[2];
-        sEfface = new bool[2];
         niveau = muet ? 0f : volume;
     }
 
     void Start()
     {
-        if (slider != null)
+        slider.value = volume;
+        slider.onValueChanged.AddListener(v =>
         {
-            slider.value = volume;
-            slider.onValueChanged.AddListener(v =>
-            {
-                volume = v;
-                PlayerPrefs.SetFloat(cleVolume, v);
-            });
-        }
-        if (bouton != null)
-        {
-            if (bouton.GetComponent<ClicAuPress>() == null) bouton.gameObject.AddComponent<ClicAuPress>().logs = false;
-            bouton.onClick.AddListener(Basculer);
-        }
-        if (picto != null) picto.actif = !muet;
-        if (clipInspiration == null || clipExpiration == null)
-            Debug.LogWarning("Souffle : sons d'inspiration / expiration manquants (lance Tools/Générer les souffles)");
+            volume = v;
+            PlayerPrefs.SetFloat("volumeSouffle3", v);
+        });
+        ClicAuPress.Ajouter(bouton);
+        bouton.onClick.AddListener(Basculer);
+        picto.actif = !muet;
     }
 
-    public void Basculer()
+    void Basculer()
     {
         muet = !muet;
-        PlayerPrefs.SetInt(cleMuet, muet ? 1 : 0);
-        if (picto != null) picto.actif = !muet;
-        if (sonClic != null) sonClic.Play();
+        PlayerPrefs.SetInt("muetSouffle3", muet ? 1 : 0);
+        picto.actif = !muet;
+        sonClic.Play();
     }
 
     void Update()
     {
-        bool enMarche = respiration != null && respiration.enMarche;
-        int phase = enMarche ? respiration.phase : -1;
-
+        int phase = respiration.enMarche ? respiration.phase : -1;
         if (phase != dernierePhase)
         {
             dernierePhase = phase;
-            AudioClip c = phase == 0 ? clipInspiration : phase == 2 ? clipExpiration : null;
-            if (c != null) Jouer(c);
-            else if (!enMarche) EffacerTout();
+            if (phase == 0) Jouer(clipInspiration);
+            else if (phase == 2) Jouer(clipExpiration);
+            else if (phase == -1) EffacerTout();
         }
 
-        // volume du joueur (slider, coupe) lisse, et fondu de sortie des sources qui s'effacent
+        // volume du joueur lisse, et fondu des sources qui s'effacent
         niveau = Mathf.MoveTowards(niveau, muet ? 0f : volume, Time.deltaTime * 2f);
         for (int i = 0; i < 2; i++)
         {
@@ -112,16 +91,13 @@ public class SonSouffle : MonoBehaviour
 
     void Jouer(AudioClip c)
     {
-        // l'ancienne source (si elle joue encore la fin de son souffle) s'efface doucement
-        if (sources[courante].isPlaying) sEfface[courante] = true;
+        if (sources[courante].isPlaying) sEfface[courante] = true; // l'ancien souffle s'efface doucement
         courante = 1 - courante;
-        AudioSource s = sources[courante];
-        s.Stop();
-        s.clip = c;
+        sources[courante].clip = c;
         gains[courante] = 1f;
         sEfface[courante] = false;
-        s.volume = niveau;
-        s.Play();
+        sources[courante].volume = niveau;
+        sources[courante].Play();
     }
 
     void EffacerTout()

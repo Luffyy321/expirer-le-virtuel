@@ -4,7 +4,6 @@ using UnityEngine;
 //   inspire : aspires vers le joueur      retiens : flottent pres de lui
 //   souffle : souffles vers l'exterieur   maintiens : flottent loin
 // leger pour un casque : un ParticleSystem sans simulation, le script place lui-meme les 15 particules
-// installe par Tools/Créer le menu (enfant "Particules souffle" de "Repères respiration")
 [RequireComponent(typeof(ParticleSystem))]
 public class ParticulesSouffle : MonoBehaviour
 {
@@ -67,11 +66,9 @@ public class ParticulesSouffle : MonoBehaviour
 
     void LateUpdate()
     {
-        if (tete == null || points == null) return;
-
-        float cible = reperes != null ? reperes.Enveloppe : 0f;
+        float cible = reperes.Enveloppe;
         float t = Time.time;
-        Vector3 centre = new Vector3(tete.position.x, sol != null ? sol.position.y : 0f, tete.position.z);
+        Vector3 centre = new Vector3(tete.position.x, sol.position.y, tete.position.z);
         Color accent = StyleUI.Ou(style).Accent();
 
         for (int i = 0; i < nombre; i++)

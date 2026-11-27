@@ -20,7 +20,6 @@ public class AmbianceDecor : MonoBehaviour
     // le preset affiche en ce moment (pendant un fondu : le melange) ; lu par EffetsDecor
     public static PresetAmbiance Actuel { get; private set; }
 
-    public bool logsFilantes = true;
     float prochaineFilante = -1f;
     PresetAmbiance cible; // le preset vise
     ChoixDecor choix;
@@ -47,12 +46,6 @@ public class AmbianceDecor : MonoBehaviour
 
     public void Appliquer(int index, bool instantane)
     {
-        if (presets == null || index < 0 || index >= presets.Length || presets[index] == null)
-        {
-            Debug.LogWarning("AmbianceDecor : pas de preset pour le décor n°" + index + ", relance Tools/Créer l'ambiance des décors");
-            return;
-        }
-
         Preparer();
 
         PresetAmbiance nouveau = presets[index];
@@ -125,9 +118,6 @@ public class AmbianceDecor : MonoBehaviour
         float duree = Random.Range(0.8f, 1.2f);
         cielActif.SetVector("_FilanteDepart", new Vector4(depart.x, depart.y, depart.z, maintenant));
         cielActif.SetVector("_FilanteMouvement", new Vector4(mouvement.x, mouvement.y, mouvement.z, duree));
-        if (logsFilantes)
-            Debug.Log("Étoile filante : à " + Mathf.RoundToInt(Mathf.DeltaAngle(cap, azimut)) + "° de ton regard, " + Mathf.RoundToInt(hauteur)
-                      + "° de hauteur ; prochaine dans " + (prochaineFilante - maintenant).ToString("0") + " s");
     }
 
     // aurore et nuages nacres face au joueur : la direction de son regard au depart (une fois le casque suivi)

@@ -7,7 +7,7 @@ using UnityEngine.UI;
 // - survol : fond plus clair + fin contour couleur d'accent (slider : la poignee grossit)
 // - appui : un peu plus sombre et legerement enfonce
 // - choisi (le decor ou l'objet actuel) : fond couleur d'accent + petit point
-// mis par Tools/Créer le menu ; MenuAmbiance change "choisi"
+// OngletsPanneau change "choisi"
 public class EtatUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
 {
     public StyleUI style;

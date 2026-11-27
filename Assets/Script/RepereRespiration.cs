@@ -8,7 +8,6 @@ using UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics;
 // - une Point Light sans ombres pres du sol qui eclaire l'herbe autour du joueur au meme rythme
 // - l'enveloppe (0 = poumons vides, 1 = pleins), lue par qui en a besoin
 // (le son du souffle guide lit lui-meme RespirationCarree)
-// installe par Tools/Créer le menu (ou Tools/Créer les repères de respiration)
 public class RepereRespiration : MonoBehaviour
 {
     public RespirationCarree respiration;
@@ -32,7 +31,6 @@ public class RepereRespiration : MonoBehaviour
     [Range(0f, 2f)] public float luminosite = 1f;
     [Range(0f, 1f)] public float luminositeAttente = 0.45f; // avant que le rythme demarre (debut du tuto)
     public float hauteurCercle = 0.03f; // au-dessus du sol
-    public int versionReglages = 0;     // pour Tools/Créer le menu : met a jour les anciens reglages une seule fois
 
     [Header("Lumière de respiration")]
     public Light lumiere;               // Point Light sans ombres, couleur d'accent
@@ -73,15 +71,15 @@ public class RepereRespiration : MonoBehaviour
 
     void Start()
     {
-        if (cercle != null) matCercle = cercle.material; // copie : la couleur change avec le decor
+        matCercle = cercle.material; // copie : la couleur change avec le decor
         joueursHaptiques = FindObjectsByType<HapticImpulsePlayer>(FindObjectsInactive.Exclude);
     }
 
     void Update()
     {
-        bool enMarche = respiration != null && respiration.enMarche;
-        int phase = respiration != null ? respiration.phase : 3;
-        float p = respiration != null ? Mathf.Clamp01(respiration.tempsPhase / Mathf.Max(0.01f, respiration.dureePhase)) : 0f;
+        bool enMarche = respiration.enMarche;
+        int phase = respiration.phase;
+        float p = Mathf.Clamp01(respiration.tempsPhase / respiration.dureePhase);
 
         // enveloppe : monte (inspire), tient, descend (souffle), tient
         float e;
@@ -117,8 +115,7 @@ public class RepereRespiration : MonoBehaviour
 
     void PlacerLumiere()
     {
-        if (lumiere == null || tete == null) return;
-        float y = (sol != null ? sol.position.y : 0f) + hauteurLumiere;
+        float y = sol.position.y + hauteurLumiere;
         lumiere.transform.position = new Vector3(tete.position.x, y, tete.position.z);
         lumiere.shadows = LightShadows.None;
         lumiere.color = StyleUI.Ou(style).Accent();
@@ -132,20 +129,18 @@ public class RepereRespiration : MonoBehaviour
 
     void PlacerCercle()
     {
-        if (cercle == null || tete == null) return;
 
         float force = visible * fonduDisque;
         cercle.enabled = force > 0f;
         if (!cercle.enabled) return;
 
-        float y = (sol != null ? sol.position.y : 0f) + hauteurCercle;
+        float y = sol.position.y + hauteurCercle;
         cercle.transform.position = new Vector3(tete.position.x, y, tete.position.z);
         cercle.transform.rotation = Quaternion.Euler(90f, 0f, 0f); // a plat, face vers le haut
 
         float rayon = Mathf.Lerp(rayonOuvert, rayonFerme, Enveloppe); // poumons pleins = serre
         cercle.transform.localScale = Vector3.one * (2f * rayon / rayonTexture);
 
-        if (matCercle != null)
         {
             Color c = StyleUI.Ou(style).Accent();
             c.a = Mathf.Clamp01(luminosite * force * Mathf.Lerp(1f, 0.75f, Enveloppe)); // comme la lumiere : plus vif quand le cercle est large
@@ -159,9 +154,8 @@ public class RepereRespiration : MonoBehaviour
     {
         // les manettes du rig XRI ont un HapticImpulsePlayer ; sinon on passe par l'API XR generale
         bool envoye = false;
-        if (joueursHaptiques != null)
-            foreach (HapticImpulsePlayer h in joueursHaptiques)
-                if (h != null && h.isActiveAndEnabled && h.SendHapticImpulse(force, temps)) envoye = true;
+        foreach (HapticImpulsePlayer h in joueursHaptiques)
+            if (h.isActiveAndEnabled && h.SendHapticImpulse(force, temps)) envoye = true;
         if (envoye) return;
 
         UnityEngine.XR.InputDevices.GetDevicesWithCharacteristics(UnityEngine.XR.InputDeviceCharacteristics.Controller, manettes);
@@ -172,6 +166,6 @@ public class RepereRespiration : MonoBehaviour
 
     void OnDestroy()
     {
-        if (matCercle != null) Destroy(matCercle);
+        Destroy(matCercle);
     }
 }
