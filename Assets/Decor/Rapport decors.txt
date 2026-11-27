@@ -1,0 +1,19 @@
+=== Forêt enchantée ===
+Agrandi x1,3, sol de 14 m de large
+147 plantes au vent, 1 eau(x), 1 flottant(s)
+Masques au centre :
+  - M_EF_Mushroom_Drip_Three (Object_337, 1,1 m)
+  - M_EF_Root_Arch_A (Object_347, 6,2 m)
+  - M_EF_Rune_Stone_C (Object_353, 1,8 m)
+Flottants :
+  - M_EF_Lily_Pads_C (Object_323)
+
+=== Nature ===
+Agrandi x1,2, sol de 14 m de large
+140 plantes au vent, 1 eau(x), 0 flottant(s)
+Masques au centre :
+  - SFM_R_arch_1_6 (Object_305, 7,1 m)
+  - SFM_R_stepping_12_14 (Object_337, 0,9 m)
+Flottants :
+  (rien)
+

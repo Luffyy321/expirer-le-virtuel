@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_Ciel
+  m_Shader: {fileID: 4800000, guid: 67168b9eb54d5ed4fb969003f4ec7b35, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Aurore: 0
+    - _CielRose: 0
+    - _CouvertureNuages: 0.35
+    - _Croissant: 0.6
+    - _DensiteEtoiles: 0
+    - _DirectionVue: 0
+    - _ExposantBas: 0.5
+    - _ExposantZenith: 0.7
+    - _Exposition: 1
+    - _FinesseDisque: 900
+    - _IntensiteDisque: 0
+    - _IntensiteEtoiles: 1
+    - _IntensiteHalo: 0.25
+    - _Lune: 0
+    - _Nacres: 0
+    - _Nebuleuse: 0
+    - _NetteteNuages: 0.02
+    - _OpaciteNuages: 0.9
+    - _Parhelies: 0
+    - _PeriodeFilantes: 0
+    - _Respiration: 0
+    - _RespirationCiel: 0.3
+    - _Scintillement: 0.4
+    - _TailleAstre: 4
+    - _TailleHalo: 6
+    - _TailleNuages: 1
+    - _Venus: 0
+    - _VoieLactee: 0
+    m_Colors:
+    - _CouleurAstre: {r: 1, g: 0.95, b: 0.85, a: 1}
+    - _CouleurAurore1: {r: 0.24999997, g: 1, b: 0.6, a: 1}
+    - _CouleurAurore2: {r: 0.6, g: 0.34999996, b: 1, a: 1}
+    - _CouleurBas: {r: 0.05, g: 0.07, b: 0.1, a: 1}
+    - _CouleurHalo: {r: 0.9, g: 0.6, b: 0.55, a: 1}
+    - _CouleurHorizon: {r: 0.18, g: 0.26, b: 0.42, a: 1}
+    - _CouleurNebuleuse1: {r: 0.29999998, g: 0.45, b: 1, a: 1}
+    - _CouleurNebuleuse2: {r: 1, g: 0.39999998, b: 0.75, a: 1}
+    - _CouleurNuages: {r: 1, g: 0.96, b: 0.92, a: 1}
+    - _CouleurOiseaux: {r: 0.17999998, g: 0.15999997, b: 0.21999997, a: 1}
+    - _CouleurOmbreNuages: {r: 0.85, g: 0.78, b: 0.82, a: 1}
+    - _CouleurZenith: {r: 0.04, g: 0.06, b: 0.16, a: 1}
+    - _DirectionSoleil: {r: -0.6365322, g: 0.1391731, b: 0.7585895, a: 0}
+    - _FilanteDepart: {r: 0, g: 1, b: 0, a: -100}
+    - _FilanteMouvement: {r: 0, g: 0, b: 0, a: 0}
+    - _OiseauxDepart: {r: 0, g: 0, b: 1, a: -100}
+    - _OiseauxMouvement: {r: 0, g: 0, b: 0, a: 0}
+    - _VentNuages: {r: 0.004, g: 0.001, b: 0, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
