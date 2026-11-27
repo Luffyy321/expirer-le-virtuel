@@ -70,6 +70,7 @@ public class MenuAmbiance : MonoBehaviour
         for (int i = 0; i < boutonsDecor.Length; i++)
         {
             int index = i;
+            boutonsDecor[i].GetComponent<PictoRond>().nom.text = decors.decors[i].name; // le nom du prefab : "Plaine", "Forêt enchantée"
             ClicAuPress.Ajouter(boutonsDecor[i]);
             boutonsDecor[i].onClick.AddListener(() => ChoisirDecor(index));
         }
