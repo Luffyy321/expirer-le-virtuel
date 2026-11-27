@@ -3204,6 +3204,67 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!1 &345413586
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 345413589}
+  - component: {fileID: 345413588}
+  - component: {fileID: 345413587}
+  m_Layer: 0
+  m_Name: RetourMenu
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &345413587
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 345413586}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffe1662f7f5cc4648bebcd1dd53268a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ChargerCalibration
+  detector: {fileID: 484177268}
+--- !u!114 &345413588
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 345413586}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a7fd70c7518ade459707f4d49a326a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RetourMenu
+  sceneMenu: CalibrationScene
+  dureeMaintien: 1.5
+  autoriserToucheDebug: 1
+--- !u!4 &345413589
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 345413586}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.05347, y: 1.62895, z: 4.56275}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &345841645
 GameObject:
   m_ObjectHideFlags: 0
@@ -4612,9 +4673,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TutoRespiration
   respiration: {fileID: 400404797}
-  texte: {fileID: 1442500387}
   affichage: {fileID: 1442500389}
-  cercle: {fileID: 400404798}
   delaiDebut: 3
   dureePhrase: 6
   cyclesGuides: 2
@@ -4627,7 +4686,6 @@ MonoBehaviour:
   - Retenez
   - Soufflez
   - Maintenez
-  versionTextes: 3
 --- !u!114 &400404797
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4668,13 +4726,6 @@ MonoBehaviour:
   - {fileID: 262909322133435432, guid: 32227a67b78af8347b54fce967ec0235, type: 3}
   - {fileID: 268739161441711382, guid: 8880c1b90fe3e2d429ac65980260520d, type: 3}
   choixObjet: 0
-  nomsObjets:
-  - les cristaux
-  - les orbes
-  labelsObjets:
-  - Cristaux
-  - Orbes
-  femininObjets: 0000y
   deboutObjets: 0000y
   centre: {fileID: 1288192032}
   cameraJoueur: {fileID: 1373153107}
@@ -7632,7 +7683,6 @@ MonoBehaviour:
   - {fileID: 768706417}
   - {fileID: 1158154549}
   sonClic: {fileID: 1527862877}
-  logs: 1
 --- !u!114 &700817900
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7956,7 +8006,6 @@ MonoBehaviour:
   filtreFerme: 300
   filtreOuvert: 2500
   lissage: 0.15
-  logs: 0
 --- !u!169 &708591983
 AudioLowPassFilter:
   m_ObjectHideFlags: 0
@@ -8140,7 +8189,6 @@ MonoBehaviour:
   filtreFerme: 700
   filtreOuvert: 6000
   lissage: 0.15
-  logs: 0
 --- !u!169 &718237805
 AudioLowPassFilter:
   m_ObjectHideFlags: 0
@@ -8621,7 +8669,6 @@ MonoBehaviour:
   luminosite: 1
   luminositeAttente: 0.45
   hauteurCercle: 0.03
-  versionReglages: 5
   lumiere: {fileID: 1274375243}
   hauteurLumiere: 1.2
   intensiteFermee: 0.8
@@ -8874,7 +8921,6 @@ MonoBehaviour:
   filtreFerme: 600
   filtreOuvert: 5000
   lissage: 0.15
-  logs: 1
 --- !u!169 &801365529
 AudioLowPassFilter:
   m_ObjectHideFlags: 0
@@ -10597,7 +10643,6 @@ MonoBehaviour:
   filtreFerme: 500
   filtreOuvert: 7000
   lissage: 0.15
-  logs: 0
 --- !u!169 &1032370230
 AudioLowPassFilter:
   m_ObjectHideFlags: 0
@@ -12665,7 +12710,6 @@ MonoBehaviour:
   ciel: {fileID: 2100000, guid: 095f0fbf220aff248a196796776ef816, type: 2}
   dureeTransition: 2
   reglageEnDirect: 1
-  logsFilantes: 1
 --- !u!1 &1162913829
 GameObject:
   m_ObjectHideFlags: 0
@@ -13525,7 +13569,6 @@ MonoBehaviour:
   filtreFerme: 500
   filtreOuvert: 6000
   lissage: 0.15
-  logs: 0
 --- !u!169 &1238993434
 AudioLowPassFilter:
   m_ObjectHideFlags: 0
@@ -14247,7 +14290,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8d7c40eb76e3cce44b7e8fea9efac6ef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VerrouDeplacement
-  logs: 1
 --- !u!1 &1290226841
 GameObject:
   m_ObjectHideFlags: 0
@@ -17780,7 +17822,6 @@ MonoBehaviour:
   hauteurPanneau: -0.2
   distancePanneau: 1
   inclinaisonPanneau: 20
-  logsUI: 1
 --- !u!4 &1527862879
 Transform:
   m_ObjectHideFlags: 0
@@ -25450,7 +25491,6 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 513841bf4213e634c82a73478c624317, type: 3}
   clipsCriquets:
   - {fileID: 8300000, guid: f66963d787246b1498c4015f0432c1b4, type: 3}
-  logs: 1
 --- !u!1 &2077220274
 GameObject:
   m_ObjectHideFlags: 0
@@ -26596,3 +26636,4 @@ SceneRoots:
   - {fileID: 562503740}
   - {fileID: 773750964}
   - {fileID: 1527862879}
+  - {fileID: 345413589}

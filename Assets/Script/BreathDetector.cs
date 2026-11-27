@@ -18,7 +18,7 @@ public class BreathDetector : MonoBehaviour
 
     // seuils, reglables a la main ou ecrases par le Calibrator
     public float seuilVolumeHaut = 0.018f;
-    public float seuilVolumeBas  = 0.010f;
+    public float seuilVolumeBas = 0.010f;
     public float seuilFreqSouffle = 120f;
 
     // le Calibrator met ca a vrai une fois qu'il a fini de regler les seuils
@@ -89,6 +89,12 @@ public class BreathDetector : MonoBehaviour
             Debug.Log("souffle - volume : " + volumeLisse + " - pic vers " + freqPic + " Hz");
         else
             Debug.Log("voix - volume : " + volumeLisse + " - pic vers " + freqPic + " Hz");
+    }
+
+    void OnDestroy()
+    {
+        if (!string.IsNullOrEmpty(micro))
+            Microphone.End(micro);
     }
 
     // lit le micro et met a jour volumeBrut, volumeLisse et freqPic

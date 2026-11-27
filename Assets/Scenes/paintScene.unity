@@ -1348,6 +1348,67 @@ MonoBehaviour:
   resolutionMax: 2048
   inverserY: 0
   debugPochoir: 0
+--- !u!1 &338298493
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 338298496}
+  - component: {fileID: 338298495}
+  - component: {fileID: 338298494}
+  m_Layer: 0
+  m_Name: RetourMenu
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &338298494
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 338298493}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffe1662f7f5cc4648bebcd1dd53268a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ChargerCalibration
+  detector: {fileID: 484177268}
+--- !u!114 &338298495
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 338298493}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a7fd70c7518ade459707f4d49a326a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RetourMenu
+  sceneMenu: CalibrationScene
+  dureeMaintien: 1.5
+  autoriserToucheDebug: 1
+--- !u!4 &338298496
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 338298493}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.05347, y: 1.62895, z: 4.56275}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &342941124
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1723,7 +1784,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &484177267
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12603,3 +12664,4 @@ SceneRoots:
   - {fileID: 993737536}
   - {fileID: 30630589}
   - {fileID: 995912479}
+  - {fileID: 338298496}

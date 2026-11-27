@@ -15,6 +15,7 @@ public class CalibrationUI : MonoBehaviour
     public GameObject screenLecture;
     public GameObject screenSouffle;
     public GameObject screenTermine;
+    public GameObject screenMenu; // menu de choix du jeu, apres le calibrage
 
     // en-tete
     public TMP_Text headerLabel;
@@ -42,11 +43,35 @@ public class CalibrationUI : MonoBehaviour
     public Color couleurAccent = new Color(0.949f, 0.694f, 0.204f);
     public Color couleurGris = new Color(0.655f, 0.639f, 0.604f);
 
-    // nom de la scene a charger avec "Lancer l'experience"
+    // nom de la scene a charger avec "Lancer l'experience" (plus utilise si on passe par le menu)
     public string sceneExperience;
+
+    // mis a vrai par RetourMenu quand on revient d'un jeu :
+    // on ouvre directement le menu, sans refaire le calibrage
+    public static bool retourDepuisUnJeu = false;
+
+    bool menuOuvert = false;
+    bool premiereFrame = true;
 
     void Update()
     {
+        // premiere frame : le Calibrator a fini son Start (qui remet la phase sur Intro)
+        if (premiereFrame)
+        {
+            premiereFrame = false;
+
+            if (retourDepuisUnJeu)
+            {
+                retourDepuisUnJeu = false;
+
+                if (detector.calibrationTerminee)
+                {
+                    calibrator.phaseActuelle = Calibrator.Phase.Termine;
+                    menuOuvert = true;
+                }
+            }
+        }
+
         Calibrator.Phase phase = calibrator.phaseActuelle;
 
         if (phase == Calibrator.Phase.Intro)
@@ -61,6 +86,15 @@ public class CalibrationUI : MonoBehaviour
 
         if (phase == Calibrator.Phase.Termine)
         {
+            // menu de choix du jeu
+            if (menuOuvert)
+            {
+                AfficherEcran(screenMenu);
+                headerLabel.text = "MENU";
+                headerCount.text = "";
+                return;
+            }
+
             AfficherEcran(screenTermine);
             headerCount.text = "OK";
 
@@ -137,12 +171,16 @@ public class CalibrationUI : MonoBehaviour
         screenLecture.SetActive(ecran == screenLecture);
         screenSouffle.SetActive(ecran == screenSouffle);
         screenTermine.SetActive(ecran == screenTermine);
+
+        if (screenMenu != null)
+            screenMenu.SetActive(ecran == screenMenu);
     }
 
     // a relier aux boutons dans l'inspector (On Click)
 
     public void Commencer()
     {
+        menuOuvert = false;
         calibrator.LancerCalibrage();
     }
 
@@ -153,7 +191,33 @@ public class CalibrationUI : MonoBehaviour
 
     public void Recalibrer()
     {
+        menuOuvert = false;
         calibrator.LancerCalibrage();
+    }
+
+    // bouton "Lancer l'experience" de l'ecran de fin : ouvre le menu
+    public void OuvrirMenu()
+    {
+        menuOuvert = true;
+    }
+
+    // bouton "Retour" du menu : revient a l'ecran de fin du calibrage
+    public void FermerMenu()
+    {
+        menuOuvert = false;
+    }
+
+    // boutons du menu : ecris le nom de la scene dans le champ de l'argument, a cote de la fonction
+    public void ChargerScene(string nomScene)
+    {
+        if (string.IsNullOrEmpty(nomScene) || !Application.CanStreamedLevelBeLoaded(nomScene))
+        {
+            Debug.LogWarning("CalibrationUI : la scene '" + nomScene + "' est introuvable. "
+                + "Verifie son nom et qu'elle est bien dans les Build Settings.");
+            return;
+        }
+
+        SceneManager.LoadScene(nomScene);
     }
 
     public void LancerExperience()
