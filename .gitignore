@@ -22,3 +22,10 @@
 *.aab
 *.unitypackage
 *.app
+
+# Fichiers temporaires du build Android
+.utmp/
+
+# Fichiers generes par le Performance Testing a chaque build
+Assets/Resources/PerformanceTestRun*.json
+Assets/Resources/PerformanceTestRun*.json.meta
