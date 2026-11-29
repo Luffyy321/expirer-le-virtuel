@@ -112,13 +112,6 @@ public class PresetAmbiance : ScriptableObject
     public bool petales = false;                              // petales / feuilles qui tombent doucement
     [Range(0, 40)] public int nombrePetales = 14;
     public Color couleurPetales = new Color(1f, 0.82f, 0.86f);
-    public bool sonsPonctuels = true;                         // sons rares, spatialises, autour du joueur
-    public bool oiseaux = true;
-    public bool grenouilles = false;
-    public bool criquets = false;
-    public float intervalleMin = 12f;                         // secondes entre deux sons
-    public float intervalleMax = 30f;
-    [Range(0f, 1f)] public float volumePonctuels = 0.25f;
 
     public Color CouleurBrouillard()
     {
@@ -214,13 +207,6 @@ public class PresetAmbiance : ScriptableObject
         resultat.nacres = Mathf.Lerp(a.nacres, b.nacres, t);
         resultat.parhelies = Mathf.Lerp(a.parhelies, b.parhelies, t);
         resultat.cielRose = Mathf.Lerp(a.cielRose, b.cielRose, t);
-        resultat.sonsPonctuels = t < 0.5f ? a.sonsPonctuels : b.sonsPonctuels;
-        resultat.oiseaux = t < 0.5f ? a.oiseaux : b.oiseaux;
-        resultat.grenouilles = t < 0.5f ? a.grenouilles : b.grenouilles;
-        resultat.criquets = t < 0.5f ? a.criquets : b.criquets;
-        resultat.intervalleMin = Mathf.Lerp(a.intervalleMin, b.intervalleMin, t);
-        resultat.intervalleMax = Mathf.Lerp(a.intervalleMax, b.intervalleMax, t);
-        resultat.volumePonctuels = Mathf.Lerp(a.volumePonctuels, b.volumePonctuels, t);
     }
 
     public void CopierDe(PresetAmbiance source)

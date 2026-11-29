@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// un rond de l'onglet Effets (ou "Sons de nature") : allume / eteint une option d'OptionsEffets
+// un rond de l'onglet Effets : allume / eteint une option d'OptionsEffets
 [RequireComponent(typeof(Button))]
 public class CarteOption : MonoBehaviour
 {

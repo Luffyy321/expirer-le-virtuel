@@ -43,9 +43,6 @@ public class CalibrationUI : MonoBehaviour
     public Color couleurAccent = new Color(0.949f, 0.694f, 0.204f);
     public Color couleurGris = new Color(0.655f, 0.639f, 0.604f);
 
-    // nom de la scene a charger avec "Lancer l'experience" (plus utilise si on passe par le menu)
-    public string sceneExperience;
-
     // mis a vrai par RetourMenu quand on revient d'un jeu :
     // on ouvre directement le menu, sans refaire le calibrage
     public static bool retourDepuisUnJeu = false;
@@ -171,9 +168,7 @@ public class CalibrationUI : MonoBehaviour
         screenLecture.SetActive(ecran == screenLecture);
         screenSouffle.SetActive(ecran == screenSouffle);
         screenTermine.SetActive(ecran == screenTermine);
-
-        if (screenMenu != null)
-            screenMenu.SetActive(ecran == screenMenu);
+        screenMenu.SetActive(ecran == screenMenu);
     }
 
     // a relier aux boutons dans l'inspector (On Click)
@@ -212,16 +207,11 @@ public class CalibrationUI : MonoBehaviour
     {
         if (string.IsNullOrEmpty(nomScene) || !Application.CanStreamedLevelBeLoaded(nomScene))
         {
-            Debug.LogWarning("CalibrationUI : la scene '" + nomScene + "' est introuvable. "
-                + "Verifie son nom et qu'elle est bien dans les Build Settings.");
+            Debug.LogError("CalibrationUI : la scène '" + nomScene + "' est introuvable. "
+                + "Vérifie son nom et qu'elle est bien dans les Build Settings.");
             return;
         }
 
         SceneManager.LoadScene(nomScene);
-    }
-
-    public void LancerExperience()
-    {
-        SceneManager.LoadScene(sceneExperience);
     }
 }

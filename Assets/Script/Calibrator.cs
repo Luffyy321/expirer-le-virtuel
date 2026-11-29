@@ -28,7 +28,6 @@ public class Calibrator : MonoBehaviour
             detector.seuilVolumeBas = PlayerPrefs.GetFloat("seuilVolumeBas");
             detector.seuilFreqSouffle = PlayerPrefs.GetFloat("seuilFreqSouffle");
             detector.calibrationTerminee = true;
-            Debug.Log("calibrage : seuils sauvegardes recuperes");
         }
 
         phaseActuelle = Phase.Intro;
@@ -42,9 +41,8 @@ public class Calibrator : MonoBehaviour
             LancerCalibrage();
         }
 
-        // si on est sur l'intro, si c'est fini ou si on a pas de detector on fait rien
+        // sur l'intro ou une fois fini, on ne mesure rien
         if (phaseActuelle == Phase.Intro || phaseActuelle == Phase.Termine) return;
-        if (detector == null) return;
 
         // le detector lit le micro pour nous, si pas assez de data on attend
         if (!detector.RafraichirMesures()) return;
@@ -124,8 +122,6 @@ public class Calibrator : MonoBehaviour
         phaseActuelle = Phase.Silence;
         enPause = true;
         detector.calibrationTerminee = false;
-
-        Debug.Log("calibrage : lance");
     }
 
     // calcule les seuils a partir de ce qu'on a mesure et les envoie au detector
@@ -156,11 +152,6 @@ public class Calibrator : MonoBehaviour
         PlayerPrefs.SetFloat("seuilVolumeBas", seuilBas);
         PlayerPrefs.SetFloat("seuilFreqSouffle", seuilFreq);
         PlayerPrefs.Save();
-
-        Debug.Log("calibrage fini - volumeHaut : " + seuilHaut
-            + " - volumeBas : " + seuilBas
-            + " - freqSouffle : " + seuilFreq
-            + " (souffleMax : " + freqSouffleMax + " - voixMin : " + freqVoixMin + ")");
     }
 
     float MoyenneListe(List<float> liste)

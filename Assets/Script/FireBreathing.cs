@@ -9,12 +9,12 @@ public class FireTrigger : MonoBehaviour
     public float fireRange = 5f;
     public float fireRadius = 0.3f;
 
-    public BreathDetector breathDetector; 
+    public BreathDetector breathDetector;
 
     public bool autoriserToucheDebug = true;
     public Key triggerKey = Key.Space;
 
-    private bool souffleEnCours = false;
+    bool souffleEnCours = false;
 
     void Update()
     {
@@ -46,8 +46,6 @@ public class FireTrigger : MonoBehaviour
     void CheckTorchHit()
     {
         Transform origin = mouthPoint != null ? mouthPoint : transform;
-
-        Debug.DrawRay(origin.position, origin.forward * fireRange, Color.red);
 
         if (Physics.SphereCast(origin.position, fireRadius, origin.forward, out RaycastHit hit, fireRange))
         {

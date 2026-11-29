@@ -97,7 +97,7 @@ public class CerclePierres : MonoBehaviour
             {
                 if (m == null || correspondance.ContainsKey(m)) continue;
                 Material copie = new Material(m);
-                // dessines apres l'anneau lumineux du sol (file 2480) : il ne passe jamais devant eux
+                // dessines apres le disque lumineux du sol (file 2480) : il ne passe jamais devant eux
                 if (copie.renderQueue <= fileObjets) copie.renderQueue = fileObjets;
                 correspondance[m] = copie;
                 copies.Add(copie);

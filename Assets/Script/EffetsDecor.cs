@@ -2,24 +2,17 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // fait vivre le decor affiche, au rythme de la respiration ; chaque effet se regle (et se coupe) dans le preset
-// d'ambiance du decor (rubrique "Vie du décor"), lu en direct via AmbianceDecor.Actuel :
+// d'ambiance du decor (rubrique "Vie du décor"), lu en direct via AmbianceDecor.presetAffiche :
 //   - champignons lumineux : brillent plus fort a l'inspiration, s'adoucissent a l'expiration
 //   - petales / feuilles qui tombent doucement autour du joueur
-//   - sons ponctuels rares et spatialises (oiseau, grenouille, criquet) au hasard autour du joueur
-// bouton de l'onglet Effets : Champignons (foret seulement) ; carte "Sons de nature" de l'onglet Sons
-// leger pour un casque : un petit ParticleSystem, deux AudioSource, quelques materiaux copies
+// bouton de l'onglet Effets : Champignons (foret seulement)
+// leger pour un casque : un petit ParticleSystem et quelques materiaux copies
 public class EffetsDecor : MonoBehaviour
 {
     public RespirationCarree respiration;
-    public RepereRespiration reperes; // l'enveloppe (0 = poumons vides, 1 = pleins)
-    public Transform tete;            // la Main Camera
-    public Transform sol;             // le XR Origin
-
+    public Transform tete; // la Main Camera
+    public Transform sol;  // le XR Origin
     public Material materiauPetales;
-
-    public AudioClip[] clipsOiseaux;
-    public AudioClip[] clipsGrenouilles;
-    public AudioClip[] clipsCriquets;
 
     // decor affiche et ses elements
     VieDecor decor;
@@ -29,9 +22,6 @@ public class EffetsDecor : MonoBehaviour
     float facteurLueur = 1f;
 
     ParticleSystem petales;
-    AudioSource[] sources;
-    int prochaineSource;
-    float prochainSon;
 
     class Lueur
     {
@@ -39,39 +29,21 @@ public class EffetsDecor : MonoBehaviour
         public Color base_;
     }
 
-    static PresetAmbiance Preset => AmbianceDecor.Actuel;
-
     void Start()
     {
         petales = CreerPetales();
-
-        sources = new AudioSource[2];
-        for (int i = 0; i < sources.Length; i++)
-        {
-            GameObject go = new GameObject("Son ponctuel " + (i + 1));
-            go.transform.SetParent(transform, false);
-            AudioSource s = go.AddComponent<AudioSource>();
-            s.playOnAwake = false;
-            s.spatialBlend = 1f;        // spatialise : on entend d'ou ca vient
-            s.rolloffMode = AudioRolloffMode.Logarithmic;
-            s.minDistance = 2f;
-            s.maxDistance = 30f;
-            s.dopplerLevel = 0f;
-            sources[i] = s;
-        }
-        prochainSon = Time.time + Random.Range(6f, 12f);
     }
 
     void Update()
     {
         if (Time.time >= prochaineRecherche) ChercherDecor();
-        PresetAmbiance p = Preset;
+        PresetAmbiance p = AmbianceDecor.presetAffiche;
         if (p == null) return;
 
         // champignons : pleins feux poumons pleins, tres doux poumons vides
         // (sans HDR, monter au-dessus de 1 ne se voit presque pas : on joue donc entre 25 % et 100 %)
         float a = OptionsEffets.Actif("champignons") ? p.respirationChampignons : 0f;
-        float cible = respiration.enMarche && a > 0f ? Mathf.Lerp(1f - 0.75f * a, 1f, reperes.Enveloppe) : 1f;
+        float cible = respiration.enMarche && a > 0f ? Mathf.Lerp(1f - 0.75f * a, 1f, RepereRespiration.enveloppe) : 1f;
         facteurLueur = Mathf.Lerp(facteurLueur, cible, 1f - Mathf.Exp(-Time.deltaTime / 0.3f));
         if (lueurs != null)
             foreach (Lueur l in lueurs)
@@ -83,13 +55,6 @@ public class EffetsDecor : MonoBehaviour
         emission.rateOverTime = p.petales ? p.nombrePetales / 16f : 0f;
         ParticleSystem.MainModule main = petales.main;
         main.startColor = new ParticleSystem.MinMaxGradient(p.couleurPetales, Color.Lerp(p.couleurPetales, Color.white, 0.4f));
-
-        // sons ponctuels rares
-        if (Time.time >= prochainSon)
-        {
-            prochainSon = Time.time + Random.Range(p.intervalleMin, p.intervalleMax);
-            if (p.sonsPonctuels && OptionsEffets.Actif(OptionsEffets.sonsNature)) JouerPonctuel(p);
-        }
     }
 
     // ---------------------------------------------------------------- decor affiche
@@ -215,30 +180,6 @@ public class EffetsDecor : MonoBehaviour
         rendu.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         rendu.receiveShadows = false;
         return ps;
-    }
-
-    // ---------------------------------------------------------------- sons ponctuels
-    void JouerPonctuel(PresetAmbiance p)
-    {
-        List<AudioClip[]> choix = new List<AudioClip[]>();
-        if (p.oiseaux) choix.Add(clipsOiseaux);
-        if (p.grenouilles) choix.Add(clipsGrenouilles);
-        if (p.criquets) choix.Add(clipsCriquets);
-        if (choix.Count == 0) return;
-
-        AudioClip[] famille = choix[Random.Range(0, choix.Count)];
-        AudioClip clip = famille[Random.Range(0, famille.Length)];
-
-        // au hasard autour du joueur, entre 5 et 12 m ; les oiseaux un peu plus haut
-        float angle = Random.Range(0f, Mathf.PI * 2f);
-        float distance = Random.Range(5f, 12f);
-        float hauteur = famille == clipsOiseaux ? Random.Range(2f, 5f) : Random.Range(0.1f, 0.8f);
-        AudioSource s = sources[prochaineSource];
-        prochaineSource = (prochaineSource + 1) % sources.Length;
-        s.transform.position = new Vector3(tete.position.x + Mathf.Cos(angle) * distance, sol.position.y + hauteur,
-                                           tete.position.z + Mathf.Sin(angle) * distance);
-        s.pitch = Random.Range(0.93f, 1.07f);
-        s.PlayOneShot(clip, p.volumePonctuels * Random.Range(0.7f, 1f));
     }
 
     void OnDestroy()

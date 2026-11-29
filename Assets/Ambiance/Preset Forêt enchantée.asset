@@ -54,7 +54,7 @@ MonoBehaviour:
   respirationCiel: 0.3
   nacres: 0
   parhelies: 0
-  ceintureVenus: 0
+  cielRose: 0
   ambianteCiel: {r: 0.16, g: 0.22, b: 0.4, a: 1}
   ambianteHorizon: {r: 0.2, g: 0.24, b: 0.36, a: 1}
   ambianteSol: {r: 0.08, g: 0.09, b: 0.12, a: 1}
@@ -80,19 +80,7 @@ MonoBehaviour:
   intensiteLumiereSol: 1
   porteeLumiereSol: 1
   opaciteDisque: 0
-  versionReglagesSol: 1
   respirationChampignons: 1
   petales: 0
   nombrePetales: 14
   couleurPetales: {r: 1, g: 0.82, b: 0.86, a: 1}
-  spores: 1
-  nombreSpores: 22
-  couleurSpores: {r: 0.65, g: 1, b: 0.9, a: 1}
-  sonsPonctuels: 1
-  oiseaux: 0
-  grenouilles: 1
-  criquets: 1
-  intervalleMin: 10
-  intervalleMax: 25
-  volumePonctuels: 0.2
-  versionCiel: 7

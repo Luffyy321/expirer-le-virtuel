@@ -4,11 +4,11 @@ public class TorchController : MonoBehaviour
 {
     public ParticleSystem flameEffect;
     public Light torchLight;
-    private bool isLit = false;
+    bool isLit = false;
 
     public void Ignite()
     {
-        if (isLit) return; // évite de relancer si déjà allumée
+        if (isLit) return; // deja allumee : on ne relance pas
 
         isLit = true;
         flameEffect.Play();

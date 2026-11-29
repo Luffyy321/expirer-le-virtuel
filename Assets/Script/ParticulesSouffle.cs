@@ -7,7 +7,6 @@ using UnityEngine;
 [RequireComponent(typeof(ParticleSystem))]
 public class ParticulesSouffle : MonoBehaviour
 {
-    public RepereRespiration reperes; // donne l'enveloppe (0 = poumons vides, 1 = pleins)
     public Transform tete;            // la Main Camera
     public Transform sol;             // le XR Origin (hauteur du sol)
     public StyleUI style;             // couleur d'accent du decor
@@ -24,7 +23,6 @@ public class ParticulesSouffle : MonoBehaviour
     ParticleSystem systeme;
     ParticleSystem.Particle[] points;
     float[] angles, hauteurs, ecarts, phases, retards;
-    float fondu = 1f;
     float[] enveloppes; // chaque point suit l'enveloppe avec son propre petit retard : un mouvement de nuee
 
     void Start()
@@ -66,7 +64,7 @@ public class ParticulesSouffle : MonoBehaviour
 
     void LateUpdate()
     {
-        float cible = reperes.Enveloppe;
+        float cible = RepereRespiration.enveloppe;
         float t = Time.time;
         Vector3 centre = new Vector3(tete.position.x, sol.position.y, tete.position.z);
         Color accent = StyleUI.Ou(style).Accent();
@@ -87,7 +85,7 @@ public class ParticulesSouffle : MonoBehaviour
             // scintillement leger ; un peu plus vifs quand ils sont pres (poumons pleins)
             float scintille = 0.7f + 0.3f * Mathf.Sin(t * 1.3f + phases[i] * 3f);
             Color c = accent;
-            c.a = Mathf.Clamp01(luminosite * scintille * Mathf.Lerp(0.7f, 1f, e)) * fondu;
+            c.a = Mathf.Clamp01(luminosite * scintille * Mathf.Lerp(0.7f, 1f, e));
             points[i].startColor = c;
             points[i].startSize = taille * Mathf.Lerp(0.9f, 1.1f, scintille);
             points[i].remainingLifetime = 1e6f;

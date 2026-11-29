@@ -4,10 +4,10 @@ using UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics;
 
 // reperes qui suivent le rythme de RespirationCarree :
 // - une vibration legere des manettes a chaque changement de phase, plus marquee au debut de "souffle"
-// - un disque de lumiere doux au sol autour des pieds : se resserre a l'inspiration, se tient, s'elargit, se tient
-// - une Point Light sans ombres pres du sol qui eclaire l'herbe autour du joueur au meme rythme
-// - l'enveloppe (0 = poumons vides, 1 = pleins), lue par qui en a besoin
-// (le son du souffle guide lit lui-meme RespirationCarree)
+// - un disque de lumiere doux au sol : se resserre a l'inspiration, se tient, s'elargit, se tient
+// - une Point Light sans ombres qui eclaire autour du joueur au meme rythme
+// - l'enveloppe (0 = poumons vides, 1 = pleins), lue par le ciel, les champignons et les particules
+// "Lumière" (disque + Point Light) et "Vibrations" s'allument / s'eteignent dans l'onglet Effets
 public class RepereRespiration : MonoBehaviour
 {
     public RespirationCarree respiration;
@@ -24,8 +24,6 @@ public class RepereRespiration : MonoBehaviour
 
     [Header("Cercle au sol")]
     public Renderer cercle;           // quad a plat, texture de disque degrade
-    // assez grand pour etre vu sans baisser la tete (vers 45 degres sous l'horizon)
-    // a l'inspiration il se resserre vers le joueur (on attire), a l'expiration il s'elargit (on pousse)
     public float rayonFerme = 0.8f;   // en metres, poumons pleins (serre autour des pieds)
     public float rayonOuvert = 1.6f;  // poumons vides (large)
     [Range(0f, 2f)] public float luminosite = 1f;
@@ -34,14 +32,15 @@ public class RepereRespiration : MonoBehaviour
 
     [Header("Lumière de respiration")]
     public Light lumiere;               // Point Light sans ombres, couleur d'accent
-    public float hauteurLumiere = 1.2f; // assez haut pour eclairer les objets du cercle et la vegetation autour
-    // la lumiere suit la taille du cercle : cercle serre (poumons pleins) = moins, cercle large (poumons vides) = plus
-    public float intensiteFermee = 0.8f;  // cercle serre
-    public float intensiteOuverte = 4f;   // cercle large
-    public float porteeFermee = 6f;       // en metres, cercle serre
-    public float porteeOuverte = 10f;     // cercle large
+    public float hauteurLumiere = 1.2f; // assez haut pour eclairer les objets du cercle et la vegetation
+    // la lumiere suit la taille du cercle : serre (poumons pleins) = moins, large (poumons vides) = plus
+    public float intensiteFermee = 0.8f;
+    public float intensiteOuverte = 4f;
+    public float porteeFermee = 6f;     // en metres
+    public float porteeOuverte = 10f;
 
-    // "Lumière" (disque + Point Light, lies) et "Vibrations" s'allument / s'eteignent dans l'onglet Effets (OptionsEffets)
+    // 0 = poumons vides, 1 = pleins, avec une courbe douce
+    public static float enveloppe;
 
     // le bord visible du disque est a 90 % du rayon de la texture
     const float rayonTexture = 0.9f;
@@ -59,15 +58,11 @@ public class RepereRespiration : MonoBehaviour
     }
 
     int dernierePhase = -1;
-    float visible = 0f; // fondu d'apparition au lancement
-    float fonduDisque = 1f, fonduLumiere = 1f;
+    float visible = 0f;      // fondu d'apparition au lancement
+    float fondu = 1f;        // option "Lumière" de l'onglet Effets
     Material matCercle;
     HapticImpulsePlayer[] joueursHaptiques;
     readonly List<UnityEngine.XR.InputDevice> manettes = new List<UnityEngine.XR.InputDevice>();
-
-    // 0 = poumons vides, 1 = pleins, avec une courbe douce
-    public float Enveloppe { get; private set; }
-    public static float EnveloppeGlobale { get; private set; } // la meme, pour le ciel (AmbianceDecor)
 
     void Start()
     {
@@ -87,9 +82,7 @@ public class RepereRespiration : MonoBehaviour
         else if (phase == 1) e = 1f;
         else if (phase == 2) e = 1f - Mathf.SmoothStep(0f, 1f, p);
         else e = 0f;
-        Enveloppe = enMarche ? e : 0f;
-        EnveloppeGlobale = Enveloppe;
-
+        enveloppe = enMarche ? e : 0f;
 
         // vibration au changement de phase
         if (enMarche && phase != dernierePhase)
@@ -105,9 +98,7 @@ public class RepereRespiration : MonoBehaviour
 
         // visible des le lancement (discret pendant l'attente du tuto), plein quand le rythme tourne
         visible = Mathf.MoveTowards(visible, enMarche ? 1f : luminositeAttente, Time.deltaTime / 1.5f);
-        // chaque option s'allume / s'eteint en fondu
-        fonduDisque = Mathf.MoveTowards(fonduDisque, OptionsEffets.Actif("lumiere") ? 1f : 0f, Time.deltaTime / 0.6f);
-        fonduLumiere = Mathf.MoveTowards(fonduLumiere, OptionsEffets.Actif("lumiere") ? 1f : 0f, Time.deltaTime / 0.6f);
+        fondu = Mathf.MoveTowards(fondu, OptionsEffets.Actif("lumiere") ? 1f : 0f, Time.deltaTime / 0.6f);
 
         PlacerCercle();
         PlacerLumiere();
@@ -115,13 +106,11 @@ public class RepereRespiration : MonoBehaviour
 
     void PlacerLumiere()
     {
-        float y = sol.position.y + hauteurLumiere;
-        lumiere.transform.position = new Vector3(tete.position.x, y, tete.position.z);
+        lumiere.transform.position = new Vector3(tete.position.x, sol.position.y + hauteurLumiere, tete.position.z);
         lumiere.shadows = LightShadows.None;
         lumiere.color = StyleUI.Ou(style).Accent();
-        // meme fondu d'apparition que le disque (discret avant que le rythme demarre)
-        float force = visible * fonduLumiere;
-        float ouverture = 1f - Enveloppe; // 1 = cercle large (poumons vides), 0 = cercle serre (poumons pleins)
+        float force = visible * fondu;
+        float ouverture = 1f - enveloppe; // 1 = cercle large (poumons vides), 0 = serre (poumons pleins)
         lumiere.intensity = Mathf.Lerp(intensiteFermee, intensiteOuverte, ouverture) * force * multiplicateurLumiere;
         lumiere.range = Mathf.Lerp(porteeFermee, porteeOuverte, ouverture) * multiplicateurPortee;
         lumiere.enabled = force > 0f;
@@ -129,25 +118,21 @@ public class RepereRespiration : MonoBehaviour
 
     void PlacerCercle()
     {
-
-        float force = visible * fonduDisque;
+        float force = visible * fondu;
         cercle.enabled = force > 0f;
         if (!cercle.enabled) return;
 
-        float y = sol.position.y + hauteurCercle;
-        cercle.transform.position = new Vector3(tete.position.x, y, tete.position.z);
+        cercle.transform.position = new Vector3(tete.position.x, sol.position.y + hauteurCercle, tete.position.z);
         cercle.transform.rotation = Quaternion.Euler(90f, 0f, 0f); // a plat, face vers le haut
 
-        float rayon = Mathf.Lerp(rayonOuvert, rayonFerme, Enveloppe); // poumons pleins = serre
+        float rayon = Mathf.Lerp(rayonOuvert, rayonFerme, enveloppe); // poumons pleins = serre
         cercle.transform.localScale = Vector3.one * (2f * rayon / rayonTexture);
 
-        {
-            Color c = StyleUI.Ou(style).Accent();
-            c.a = Mathf.Clamp01(luminosite * force * Mathf.Lerp(1f, 0.75f, Enveloppe)); // comme la lumiere : plus vif quand le cercle est large
-            matCercle.SetColor("_BaseColor", c);
-            matCercle.SetFloat("_Multiplicateur", multiplicateurLumiere);
-            matCercle.SetFloat("_Opacite", opaciteDisque);
-        }
+        Color c = StyleUI.Ou(style).Accent();
+        c.a = Mathf.Clamp01(luminosite * force * Mathf.Lerp(1f, 0.75f, enveloppe)); // plus vif quand le cercle est large
+        matCercle.SetColor("_BaseColor", c);
+        matCercle.SetFloat("_Multiplicateur", multiplicateurLumiere);
+        matCercle.SetFloat("_Opacite", opaciteDisque);
     }
 
     void Vibrer(float force, float temps)

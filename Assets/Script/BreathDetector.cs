@@ -13,8 +13,8 @@ public class BreathDetector : MonoBehaviour
     float[] buffer;
     Complex[] spectre;
 
-    [SerializeField] float lissage = 15f;
-    [SerializeField] float freqMax = 2000f; // on cherche le pic seulement en dessous de ca
+    public float lissage = 15f;
+    public float freqMax = 2000f; // on cherche le pic seulement en dessous de ca
 
     // seuils, reglables a la main ou ecrases par le Calibrator
     public float seuilVolumeHaut = 0.018f;
@@ -46,12 +46,11 @@ public class BreathDetector : MonoBehaviour
 
         if (Microphone.devices.Length == 0)
         {
-            Debug.Log("pas de micro trouvé");
+            Debug.LogError("BreathDetector : pas de micro trouvé, le souffle ne sera pas détecté");
             return;
         }
 
         micro = Microphone.devices[0];
-        Debug.Log("micro choisi : " + micro);
 
         clip = Microphone.Start(micro, true, 1, sampleRate);
     }
@@ -78,17 +77,6 @@ public class BreathDetector : MonoBehaviour
 
         // on valide le souffle seulement s'il dure assez longtemps
         souffle = tempsSouffle >= dureeMinSouffle;
-
-        if (!actif)
-        {
-            Debug.Log("silence - volume : " + volumeLisse);
-            return;
-        }
-
-        if (freqPic < seuilFreqSouffle)
-            Debug.Log("souffle - volume : " + volumeLisse + " - pic vers " + freqPic + " Hz");
-        else
-            Debug.Log("voix - volume : " + volumeLisse + " - pic vers " + freqPic + " Hz");
     }
 
     void OnDestroy()

@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// une boucle sonore (nappe, bruit rose, bruit brun, vagues, vent doux) dont le volume et un passe-bas
+// une boucle sonore (bruit rose, bruit brun) dont le volume et un passe-bas
 // suivent RespirationCarree, en douceur :
 //   inspire : monte, le filtre s'ouvre
 //   retiens : redescend au niveau bas en ~1 s
@@ -14,7 +14,7 @@ public class SonRythme : MonoBehaviour
 {
     public RespirationCarree respiration;
     public AudioClip clip;
-    public string cle = "Nappe"; // nom de sauvegarde (volume / coupe)
+    public string cle; // nom de sauvegarde (volume / coupe) et nom de la carte
 
     [Range(0f, 1f)] public float volume = 0.2f;
     public bool muet = false;
@@ -36,9 +36,8 @@ public class SonRythme : MonoBehaviour
     float niveau;
     float gain;
 
-    // la nappe garde ses anciennes cles de sauvegarde
-    string CleVolume => cle == "Nappe" ? "volumeGuide" : "volumeBoucle" + cle;
-    string CleMuet => cle == "Nappe" ? "muetGuide3" : "muetBoucle2" + cle;
+    string CleVolume => "volumeBoucle" + cle;
+    string CleMuet => "muetBoucle2" + cle;
 
     void Awake()
     {
